@@ -1,0 +1,12 @@
+'use strict';
+const CACHE="cc-v30-offline-75ab8aed-r1",ASSETS=["index.html","play.html","manifest.webmanifest","icon.svg","../c000.txt","../c001.txt","../c002.txt","../c003.txt","../c004.txt","../c005.txt","../c006.txt","../c007.txt","../c008.txt","../c009.txt","../c010.txt","../c011.txt","../c012.txt","../c013.txt","../c014.txt","../c015.txt","../c016.txt","../c017.txt","../c018.txt","../c019.txt","../c020.txt","../c021.txt","../c022.txt","../c023.txt","../c024.txt","../c025.txt","../c026.txt","../c027.txt","../c028.txt","../c029.txt","../c030.txt","../weapon_arts_v2.js","../jstyles_stunner_v1.js","../cinematic_visual_v4.css","../cinematic_visual_v4.js","../cc23_media/173.mp4","../cc23_media/174.mp4","../cc23_media/175.mp4","../cc23_media/176.mp4","../cc23_media/178.mp4","../cc23_media/179.mp4","../cc23_media/180.mp4","../cc23_media/182.mp4","../cc23_media/183.mp4","../cc23_media/185.mp4"];
+const urls=new Set(ASSETS.map(p=>new URL(p,self.registration.scope).href));const HOME=new URL('index.html',self.registration.scope).href;
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+function rangeHeader(value,size){const m=/^bytes=(\d*)-(\d*)$/.exec(value||'');if(!m||(!m[1]&&!m[2])||size<1)return null;let a,b;if(!m[1]){const n=Number(m[2]);if(!Number.isSafeInteger(n)||n<1)return null;a=Math.max(0,size-n);b=size-1}else{a=Number(m[1]);b=m[2]?Math.min(size-1,Number(m[2])):size-1}return Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&a>=0&&a<size&&b>=a?[a,b]:null}
+async function serve(request,url){const cache=await caches.open(CACHE),response=await cache.match(url);if(!response)return fetch(request);
+const header=request.headers.get('range');if(!header)return response;
+const blob=await response.blob(),r=rangeHeader(header,blob.size);if(!r)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});
+const [a,b]=r;return new Response(blob.slice(a,b+1),{status:206,headers:{'Content-Type':response.headers.get('Content-Type')||'video/mp4','Content-Range':'bytes '+a+'-'+b+'/'+blob.size,'Content-Length':String(b-a+1),'Accept-Ranges':'bytes'}});
+}
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;u.search='';u.hash='';let key=u.href;if(key===self.registration.scope)key=HOME;if(urls.has(key))e.respondWith(serve(e.request,key))});
