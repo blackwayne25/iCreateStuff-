@@ -1,0 +1,19 @@
+{
+  "id": "./mobile-install.html",
+  "name": "Comedy Commandos v30.1 Mobile Fit",
+  "short_name": "Comedy Commandos",
+  "start_url": "./mobile-install.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080a17",
+  "theme_color": "#0d1630",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
