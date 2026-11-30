@@ -1,7 +1,7 @@
 {
   "name": "Comedy Commandos Android HD",
   "short_name": "Comedy Commandos",
-  "start_url": "/offline-v30/android-landscape-v35.html",
+  "start_url": "/offline-v30/android-landscape-v36.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
