@@ -1,10 +1,10 @@
 {
-  "name": "Comedy Commandos Android v34",
+  "name": "Comedy Commandos Android HD",
   "short_name": "Comedy Commandos",
-  "start_url": "/offline-v30/android-portrait-v34.html",
+  "start_url": "/offline-v30/android-landscape-v35.html",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#080b19",
   "theme_color": "#080b19"
 }
