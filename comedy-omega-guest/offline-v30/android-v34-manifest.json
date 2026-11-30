@@ -1,0 +1,10 @@
+{
+  "name": "Comedy Commandos Android v34",
+  "short_name": "Comedy Commandos",
+  "start_url": "/offline-v30/android-portrait-v34.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b19",
+  "theme_color": "#080b19"
+}
