@@ -1,0 +1,168 @@
+name: Build Comedy Commandos Android v53
+on:
+  push:
+    branches: [android-apk-v53]
+    paths: ['.github/workflows/comedy-android-v53.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build offline guest APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC=comedy-omega-guest
+          W="$RUNNER_TEMP/ccapk"
+          mkdir -p "$W"/{assets/offline-v30,assets/cc23_media,res/drawable,classes,dex} dist
+          export W SRC
+          python3 - <<'PY'
+          import os, pathlib, shutil
+          s=pathlib.Path(os.environ['SRC']); a=pathlib.Path(os.environ['W'])/'assets'
+          paths=['offline-v30/android-combat-v53.html','offline-v30/creator-media-v52.js','offline-v30/kashre-combat-v52.js','weapon_arts_v2.js','jstyles_stunner_v1.js','cinematic_visual_v4.css','cinematic_visual_v4.js','offline-v30/kashre-v31-audio-a.txt','offline-v30/kashre-v31-audio-b.txt']
+          paths += [f'c{i:03}.txt' for i in range(31)]
+          for prefix,n in [('v32-intro-',15),('v32-wizard-',8),('v50-ruc-',8),('v50-shawty-',4),('v52-kashre-418-',10),('v52-kashre-420-',5),('v52-kashre-421-',3),('v52-kashre-422-',4),('v52-kashre-atlas-',3)]:
+              paths += [f'offline-v30/{prefix}{i}.txt' for i in range(1,n+1)]
+          paths += [f'cc23_media/{i}.mp4' for i in [178,179,180,182,183,185]]
+          for p in paths:
+              assert (s/p).is_file() and (s/p).stat().st_size>0, f'Missing guest asset: {p}'
+              (a/p).parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(s/p,a/p)
+          for i in [173,174,175,176]:
+              p=f'cc23_media/{i}.mp4'
+              if (s/p).is_file(): shutil.copyfile(s/p,a/p)
+          print('Bundled required files:',len(paths))
+          PY
+          cat > "$W/AndroidManifest.xml" <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.icreatestuff.comedycommandos" android:versionCode="53" android:versionName="53.0">
+            <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+            <application android:label="Comedy Commandos" android:icon="@drawable/ic_game" android:theme="@android:style/Theme.Material.NoActionBar" android:hardwareAccelerated="true" android:allowBackup="false" android:usesCleartextTraffic="false">
+              <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="fullSensor" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat > "$W/res/drawable/ic_game.xml" <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#101525" android:pathData="M0,0h108v108h-108z"/>
+            <path android:fillColor="#FFCD52" android:pathData="M24,28h61v14h-46v24h46v14h-61z"/>
+            <path android:fillColor="#35DDF3" android:pathData="M47,47h40v8h-32v12h32v8h-40z"/>
+          </vector>
+          EOF
+          cat > "$W/MainActivity.java" <<'EOF'
+          package com.icreatestuff.comedycommandos;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.*;
+          import android.net.Uri;
+          import android.content.Intent;
+          import android.content.res.AssetFileDescriptor;
+          import java.io.*;
+          import java.util.*;
+          import java.util.regex.*;
+          public final class MainActivity extends Activity {
+            private static final String HOST="appassets.androidplatform.net";
+            private WebView web;
+            private ValueCallback<Uri[]> chooser;
+            private void immersive(){getWindow().getDecorView().setSystemUiVisibility(5894);}
+            @Override public void onCreate(Bundle state){
+              super.onCreate(state);
+              getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+              immersive();
+              web=new WebView(this);
+              web.setBackgroundColor(0xff080a17);
+              WebSettings s=web.getSettings();
+              s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
+              s.setAllowFileAccess(false); s.setAllowContentAccess(false);
+              s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+              s.setMediaPlaybackRequiresUserGesture(true);
+              s.setJavaScriptCanOpenWindowsAutomatically(false);
+              s.setSupportMultipleWindows(false);
+              web.setWebViewClient(new WebViewClient(){
+                @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest req){return !local(req.getUrl());}
+                @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){return serve(req);}
+              });
+              web.setWebChromeClient(new WebChromeClient(){
+                @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
+                  if(chooser!=null)chooser.onReceiveValue(null);
+                  chooser=cb;
+                  try{startActivityForResult(p.createIntent(),77);return true;}catch(Exception e){chooser=null;cb.onReceiveValue(null);return true;}
+                }
+              });
+              setContentView(web);
+              web.loadUrl("https://"+HOST+"/offline-v30/android-combat-v53.html");
+            }
+            private boolean local(Uri u){return "https".equals(u.getScheme())&&HOST.equals(u.getHost())&&u.getPort()==-1;}
+            private WebResourceResponse error(int code,String reason){return new WebResourceResponse("text/plain","UTF-8",code,reason,Collections.emptyMap(),new ByteArrayInputStream(reason.getBytes(java.nio.charset.StandardCharsets.UTF_8)));}
+            private WebResourceResponse serve(WebResourceRequest req){
+              Uri u=req.getUrl(); if(!local(u)||!"GET".equals(req.getMethod()))return error(403,"Forbidden");
+              String p=u.getPath(); if(p==null||!p.startsWith("/")||p.contains("..")||p.indexOf('\\')>=0)return error(403,"Forbidden");
+              p=p.substring(1); String type=p.endsWith(".html")?"text/html":p.endsWith(".js")?"application/javascript":p.endsWith(".css")?"text/css":p.endsWith(".mp4")?"video/mp4":"text/plain";
+              try{
+                if(p.endsWith(".mp4")){
+                  try(AssetFileDescriptor fd=getAssets().openFd(p)){
+                    long total=fd.getLength(),start=0,end=total-1; int code=200; String reason="OK";
+                    String range=null;for(Map.Entry<String,String> e:req.getRequestHeaders().entrySet())if(e.getKey().equalsIgnoreCase("Range"))range=e.getValue();
+                    if(range!=null){
+                      Matcher m=Pattern.compile("^bytes=(\\d*)-(\\d*)$").matcher(range);
+                      if(!m.matches()||(m.group(1).isEmpty()&&m.group(2).isEmpty()))return error(416,"Range Not Satisfiable");
+                      if(m.group(1).isEmpty())start=Math.max(0,total-Long.parseLong(m.group(2)));
+                      else{start=Long.parseLong(m.group(1));if(!m.group(2).isEmpty())end=Math.min(end,Long.parseLong(m.group(2)));}
+                      if(start>end||start>=total)return error(416,"Range Not Satisfiable");code=206;reason="Partial Content";
+                    }
+                    InputStream in=getAssets().open(p);long off=start;while(off>0){long n=in.skip(off);if(n<=0){if(in.read()<0)throw new IOException();n=1;}off-=n;}
+                    final long limit=end-start+1;
+                    InputStream limited=new FilterInputStream(in){long left=limit;@Override public int read()throws IOException{if(left<=0)return -1;int n=super.read();if(n>=0)left--;return n;}@Override public int read(byte[] b,int o,int l)throws IOException{if(left<=0)return -1;int n=super.read(b,o,(int)Math.min(l,left));if(n>0)left-=n;return n;}};
+                    Map<String,String> h=new HashMap<>();h.put("Accept-Ranges","bytes");h.put("Content-Length",Long.toString(limit));if(code==206)h.put("Content-Range","bytes "+start+"-"+end+"/"+total);
+                    return new WebResourceResponse(type,null,code,reason,h,limited);
+                  }
+                }
+                return new WebResourceResponse(type,"UTF-8",getAssets().open(p));
+              }catch(Exception e){return error(404,"Not Found");}
+            }
+            @Override protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(r==77&&chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c,d));chooser=null;}}
+            @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);if(f)immersive();}
+            @Override public void onPause(){super.onPause();web.onPause();}
+            @Override public void onResume(){super.onResume();if(web!=null)web.onResume();immersive();}
+            @Override protected void onDestroy(){if(web!=null){web.destroy();web=null;}super.onDestroy();}
+          }
+          EOF
+          SDK="$ANDROID_HOME"
+          BT="$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          PLATFORM="$SDK/platforms/android-35/android.jar"
+          if [[ ! -f "$PLATFORM" ]]; then sdkmanager "platforms;android-35"; fi
+          test -x "$BT/aapt2"
+          "$BT/aapt2" compile --dir "$W/res" -o "$W/res.zip"
+          "$BT/aapt2" link -o "$W/unsigned.apk" --manifest "$W/AndroidManifest.xml" -I "$PLATFORM" -A "$W/assets" -0 mp4 "$W/res.zip"
+          javac -source 8 -target 8 -cp "$PLATFORM" -d "$W/classes" "$W/MainActivity.java"
+          find "$W/classes" -name '*.class' -print0 | xargs -0 "$BT/d8" --lib "$PLATFORM" --min-api 26 --output "$W/dex"
+          (cd "$W/dex" && zip -q -j "$W/unsigned.apk" classes.dex)
+          "$BT/zipalign" -f 4 "$W/unsigned.apk" "$W/aligned.apk"
+          # A one-release signing key is generated on the ephemeral runner and never published.
+          PASS="$(openssl rand -hex 24)"
+          keytool -genkeypair -keystore "$W/release.p12" -storetype PKCS12 -storepass "$PASS" -keypass "$PASS" -alias comedy -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Comedy Commandos Android Preview"
+          "$BT/apksigner" sign --ks "$W/release.p12" --ks-pass "pass:$PASS" --ks-key-alias comedy --out dist/Comedy_Commandos_v53.apk "$W/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs dist/Comedy_Commandos_v53.apk
+          "$BT/aapt2" dump badging dist/Comedy_Commandos_v53.apk | head -20
+          unzip -tq dist/Comedy_Commandos_v53.apk
+          (cd dist && sha256sum Comedy_Commandos_v53.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Comedy-Commandos-v53-Android
+          path: dist/
+          retention-days: 7
+      - name: Publish signed guest preview
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG=comedy-commandos-v53-android-preview
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "Existing release preserved"; exit 1; fi
+          gh release create "$TAG" dist/Comedy_Commandos_v53.apk dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Comedy Commandos v53 Android Preview" --notes "Signed, offline guest edition in a native Android WebView shell. Android 8+. Build/signature checks only; physical-device gameplay not yet verified. One-release signing key; a future production-signed version may require reinstalling. No owner-only assets intentionally included." --prerelease
