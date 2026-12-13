@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090713"><title>Comedy Commandos v54 — Offline Install</title><style>body{margin:0;min-height:100vh;background:#090713;color:#fff;font:16px system-ui;display:grid;place-items:center;padding:20px}main{max-width:540px;width:100%;text-align:center;background:#171021;border:1px solid #7953a3;border-radius:16px;padding:22px;box-sizing:border-box}h1{color:#ffd52a;font-size:clamp(24px,7vw,38px);line-height:1;margin:0 0 10px}p{color:#d9c9eb;line-height:1.45}button,a{display:block;width:100%;padding:14px;margin:12px 0;border:0;border-radius:10px;background:linear-gradient(110deg,#ffd52a,#ff8b21);color:#190d22;font-weight:1000;font-size:15px;text-decoration:none;box-sizing:border-box}a{background:#2b2040;color:#fff;border:1px solid #a86be0}progress{width:100%;height:16px}#status{font-size:13px;color:#e7d5ff;min-height:22px}#detail{font-size:11px;color:#c6b5d8;white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><main><h1>COMEDY COMMANDOS v54</h1><p>OMEGA GODKEY · BLACKWAYNE SPRITE EDITION<br>Save the full game and required media for offline Chrome play.</p><button id="save">PREPARE OFFLINE GAME</button><progress id="progress" value="0" max="1"></progress><p id="status">Ready to cache the v54 game package.</p><p id="detail"></p><a id="play" href="/offline-v30/android-combat-v54.html" hidden>PLAY V54 FULL GAME</a></main><script>
+const $=id=>document.getElementById(id);let busy=false;
+$('save').addEventListener('click',async()=>{
+ if(busy)return;busy=true;$('save').disabled=true;$('detail').textContent='';$('play').hidden=true;
+ try{
+  if(!('serviceWorker'in navigator))throw Error('Chrome service workers are not available in this browser.');
+  const reg=await navigator.serviceWorker.register('/android-v34-sw.js',{scope:'/',updateViaCache:'none'});
+  await reg.update();await navigator.serviceWorker.ready;
+  const worker=reg.active||reg.waiting;if(!worker)throw Error('Offline worker is not active. Reload this page and retry.');
+  const channel=new MessageChannel();
+  channel.port1.onmessage=e=>{
+   const d=e.data||{};
+   if(d.type==='progress'){$('progress').max=d.total;$('progress').value=d.done;$('status').textContent='Caching '+d.done+' of '+d.total+' · '+(d.path||'');}
+   if(d.type==='error'){$('status').textContent='Offline cache failed';$('detail').textContent=d.error||'Unknown cache error';busy=false;$('save').disabled=false;}
+   if(d.type==='done'){
+    if(d.required?.length){$('status').textContent='Some required files are missing';$('detail').textContent=d.required.join('\n');busy=false;$('save').disabled=false;}
+    else{$('progress').value=$('progress').max;$('status').textContent='V54 READY OFFLINE · BLACKWAYNE OMEGA SPRITES CACHED';$('detail').textContent=(d.missing?.length||0)+' optional cinematic clips could not be cached. Core game assets are ready.';$('play').hidden=false;busy=false;$('save').disabled=false;$('save').textContent='REFRESH OFFLINE CACHE';}
+   }
+  };
+  worker.postMessage({type:'prepare',version:54},[channel.port2]);
+ }catch(e){$('status').textContent='Offline preparation could not start';$('detail').textContent=e.message;busy=false;$('save').disabled=false;}
+});
+</script></body></html>
