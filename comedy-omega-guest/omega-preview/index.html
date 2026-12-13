@@ -39,7 +39,7 @@ canvas{width:100%;height:100%;display:block}
 <body><div id="app">
 <header><div class="brand">RUC<small>COMEDY COMMANDOS</small></div><div style="font-size:10px;font-weight:900;color:#d8b8ff;text-align:center">OMEGA EDITION<br><span style="color:var(--gold)">SENTINEL PRIME</span></div><div style="display:flex;gap:6px;align-items:center"><button class="topbtn installbtn" id="install" disabled>⬇ INSTALL</button><button class="topbtn" id="pause">Ⅱ PAUSE</button></div></header>
 <section id="hud"><div class="playerhud"><div class="name">BLACKWAYNE · GODKEY</div><div class="health"><div class="fill" id="hp1"></div></div></div><div><div id="timer">99</div><div id="round">ROUND 01</div></div><div class="playerhud right"><div class="name">CPU RIVAL</div><div class="health"><div class="fill" id="hp2"></div></div></div></section>
-<div id="arena"><canvas id="game" aria-label="Fighting game arena"></canvas><div id="atlasPanel"><img id="atlasImage" src="assets/icon.svg" alt="BlackWayne Omega pose and combat sprite atlas"><span>BLACKWAYNE · OMEGA SPRITE ATLAS</span></div>
+<div id="arena"><canvas id="game" aria-label="Fighting game arena"></canvas>
 <div id="overlay"><div class="box"><h1>COMEDY<br>COMMANDOS</h1><p>OMEGA EDITION · ANDROID COMBAT<br>Sentinel Prime Mode Engaged<br>Omega Godkey Activated</p><button class="primary" id="start">START FIGHT</button><p>Android touch controls · portrait or landscape · installable offline PWA</p></div></div></div>
 <div id="controls">
 <div class="pad"><button class="ctrl blank"></button><button class="ctrl" data-act="jump">▲ JUMP</button><button class="ctrl blank"></button><button class="ctrl" data-act="left">◀</button><button class="ctrl" data-act="block">GUARD</button><button class="ctrl" data-act="right">▶</button></div>
@@ -97,8 +97,7 @@ function press(a){if(!active)return;if(a==='left'||a==='right'){held.add(a);play
 function release(a){if(a==='block')player.guard=false;if(a==='left'||a==='right'){held.delete(a);if(!held.has('left')&&!held.has('right')&&player.act==='walk')player.act='idle'}}
 document.querySelectorAll('[data-act]').forEach(b=>{let a=b.dataset.act;b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('active');press(a)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{b.classList.remove('active');release(a)}))});
 const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',a:'punch',s:'kick',d:'combo',f:'finisher',g:'block'};window.addEventListener('keydown',e=>{let a=keys[e.key];if(a){e.preventDefault();press(a)}});window.addEventListener('keyup',e=>{let a=keys[e.key];if(a)release(a)});window.addEventListener('blur',()=>{held.clear();player.guard=false;if(player.act==='walk')player.act='idle'});
-async function loadAtlas(){try{const r=await fetch('assets/blackwayne-sprite-atlas.b64');if(!r.ok)throw new Error('atlas file unavailable');const b64=(await r.text()).trim();$('atlasImage').src='data:image/webp;base64,'+b64;}catch(e){status('ATLAS PREVIEW UNAVAILABLE · GAMEPLAY REMAINS READY')}}
-loadAtlas();
+
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 resize();hp();render();requestAnimationFrame(loop);
 })();
