@@ -3,7 +3,8 @@ Android-ready static PWA preview build
 
 PLAY
 Open the deployed static-site URL in Chrome on Android and tap START FIGHT.
-Touch controls: left/right, jump, guard, punch, kick, combo, Godkey Burst, and BLACKOUT BREAKER ultimate.
+Touch controls: left/right, jump, guard, punch, kick, combo, character-specific special, and character-specific ultimate.
+Playable roster: BlackWayne (user-supplied sprite atlas; Godkey Burst; Omega Godkey: Blackout Breaker), Doug (Drunken Master/Kung Fu; Tipsy Spin; The Tipsy Tornado), and Wood (Street Veteran/Kick Boxer; Power Jab; The KO Statement).
 Keyboard: arrows to move/jump; A punch, S kick, D combo, F finisher, G guard.
 
 ANDROID INSTALL
@@ -14,4 +15,4 @@ RELEASE SAFETY
 This is a separate Omega preview branch. The existing Comedy Commandos v53 production service and source files are not replaced.
 
 SCOPE
-This is a playable prototype. Combatants are canvas-drawn placeholders, not the finished likeness-accurate Doug, Wood and BlackWayne sprite/animation sheets. The full character art, 360 turnarounds and frame-by-frame sprite animation remain future production work.
+This is a playable Android prototype. BlackWayne now uses the user-supplied transparent sprite atlas for in-game combat animation. Doug and Wood have distinct playable fighting styles and illustrated canvas models; their full likeness-accurate frame-by-frame sprite animation and 360 turnarounds remain future production work.
