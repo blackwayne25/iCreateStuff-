@@ -139,7 +139,7 @@ function update(dt){if(!active||paused)return;clock+=dt;time-=dt/1000;if(time<=0
 $('timer').textContent=Math.ceil(time);player.frame++;cpu.frame++;
 if(!sequence){let dist=Math.abs(player.x-cpu.x);if(dist>85){cpu.x+=Math.sign(player.x-cpu.x)*Math.min(1.1,dt*.10);cpu.act='walk'}else if(Math.random()<.012&&!player.guard)damage(cpu,player,3)}
 if(held.has('left')&&!held.has('right')){player.x-=4.6;player.face=-1;player.act='walk'}else if(held.has('right')&&!held.has('left')){player.x+=4.6;player.face=1;player.act='walk'}else if(player.act==='walk')player.act='idle';
-for(let p of [player,cpu]){p.x+=p.vx;p.vx*=.82;p.y+=p.vy;p.vy+=.52;if(p.y>floor()){p.y=floor();p.vy=0}p.x=Math.max(38,Math.min(W-38,p.x));if(p.act==='hit'&&p.frame>18)p.act='idle';if(['punch','kick','combo','taunt'].includes(p.act)&&p.frame>20)p.act='idle'}
+for(let p of [player,cpu]){p.x+=p.vx;p.vx*=.82;p.y+=p.vy;p.vy+=.52;if(p.y>floor()){p.y=floor();p.vy=0}p.x=Math.max(38,Math.min(W-38,p.x));if(p.act==='hit'&&p.frame>18)p.act='idle';if(['punch','kick','combo','taunt','special'].includes(p.act)&&p.frame>20)p.act='idle'}
 particles=particles.filter(p=>p.life>0);for(let p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.1;p.life--}finisherUpdate(dt);if(shake>0)shake*=.82}
 function render(){ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);backdrop();fighter(player,true);fighter(cpu,false);for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;if(sequence){}ctx.restore()}
 function loop(t){let dt=Math.min(40,t-last||16);last=t;update(dt);render();requestAnimationFrame(loop)}
