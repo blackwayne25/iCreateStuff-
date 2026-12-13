@@ -35,22 +35,44 @@ canvas{width:100%;height:100%;display:block}
 @media(max-width:390px){header{gap:4px}.brand{font-size:16px}.brand small{font-size:8px;letter-spacing:1px}header>div:nth-child(2){font-size:9px!important}.topbtn{padding:7px 7px;font-size:10px}}
 @media(max-height:610px){header{height:38px}#controls{padding:5px 0 1px}.pad,.moves{grid-template-rows:36px 36px}.ctrl{font-size:9px}#hud{margin-bottom:3px}}
 @media(min-width:700px){.pad,.moves{grid-template-rows:54px 54px}.ctrl{font-size:13px}}
+
+#roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.rosterpick{border:1px solid #76519b;border-radius:10px;background:#191125;color:#fff;padding:9px 4px;font-weight:1000;font-size:11px;line-height:1.1}
+.rosterpick small{display:block;font-size:8px;color:#c8b3dc;margin-top:4px;font-weight:700}
+.rosterpick.selected{border:2px solid var(--gold);background:linear-gradient(140deg,#42265c,#1a1026);box-shadow:0 0 14px #d59cff77}
 </style></head>
 <body><div id="app">
 <header><div class="brand">RUC<small>COMEDY COMMANDOS</small></div><div style="font-size:10px;font-weight:900;color:#d8b8ff;text-align:center">OMEGA EDITION<br><span style="color:var(--gold)">SENTINEL PRIME</span></div><div style="display:flex;gap:6px;align-items:center"><button class="topbtn installbtn" id="install" disabled>⬇ INSTALL</button><button class="topbtn" id="pause">Ⅱ PAUSE</button></div></header>
-<section id="hud"><div class="playerhud"><div class="name">BLACKWAYNE · GODKEY</div><div class="health"><div class="fill" id="hp1"></div></div></div><div><div id="timer">99</div><div id="round">ROUND 01</div></div><div class="playerhud right"><div class="name">CPU RIVAL</div><div class="health"><div class="fill" id="hp2"></div></div></div></section>
+<section id="hud"><div class="playerhud"><div class="name" id="playerName">BLACKWAYNE · GODKEY</div><div class="health"><div class="fill" id="hp1"></div></div></div><div><div id="timer">99</div><div id="round">ROUND 01</div></div><div class="playerhud right"><div class="name">CPU RIVAL</div><div class="health"><div class="fill" id="hp2"></div></div></div></section>
 <div id="arena"><canvas id="game" aria-label="Fighting game arena"></canvas>
-<div id="overlay"><div class="box"><h1>COMEDY<br>COMMANDOS</h1><p>OMEGA EDITION · ANDROID COMBAT<br>Sentinel Prime Mode Engaged<br>Omega Godkey Activated</p><button class="primary" id="start">START FIGHT</button><p>Android touch controls · portrait or landscape · installable offline PWA</p></div></div></div>
+<div id="overlay"><div class="box"><h1>COMEDY<br>COMMANDOS</h1><p>OMEGA EDITION · ANDROID COMBAT<br>Sentinel Prime Mode Engaged<br>Choose your fighter, then enter the arena.</p><div id="roster"><button class="rosterpick selected" data-char="blackwayne">BLACKWAYNE<small>Sentinel Prime · Street Combat</small></button><button class="rosterpick" data-char="doug">DOUG<small>Drunken Master · Kung Fu</small></button><button class="rosterpick" data-char="wood">WOOD<small>Street Veteran · Kick Boxer</small></button></div><button class="primary" id="start">START FIGHT</button><p>Android touch controls · portrait or landscape · installable offline PWA</p></div></div></div>
 <div id="controls">
 <div class="pad"><button class="ctrl blank"></button><button class="ctrl" data-act="jump">▲ JUMP</button><button class="ctrl blank"></button><button class="ctrl" data-act="left">◀</button><button class="ctrl" data-act="block">GUARD</button><button class="ctrl" data-act="right">▶</button></div>
-<div class="moves"><button class="ctrl" data-act="punch">PUNCH</button><button class="ctrl" data-act="kick">KICK</button><button class="ctrl" data-act="combo">COMBO</button><button class="ctrl special" data-act="special">GODKEY BURST</button></div>
-<div class="actions"><button class="ctrl finisher" data-act="finisher">★ ULTIMATE<br>BLACKOUT BREAKER</button><button class="ctrl" data-act="taunt">TAUNT / STYLE</button></div>
+<div class="moves"><button class="ctrl" data-act="punch">PUNCH</button><button class="ctrl" data-act="kick">KICK</button><button class="ctrl" data-act="combo">COMBO</button><button class="ctrl special" id="specialBtn" data-act="special">GODKEY BURST</button></div>
+<div class="actions"><button class="ctrl finisher" id="finisherBtn" data-act="finisher">★ ULTIMATE<br>BLACKOUT BREAKER</button><button class="ctrl" data-act="taunt">TAUNT / STYLE</button></div>
 </div><div id="status">READY PLAYER ONE · BLACKWAYNE SELECTED</div></div>
 <script>
 (()=>{'use strict';
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
 let W=800,H=440,dpr=1,last=0,active=false,paused=false,clock=0,time=99,shake=0,particles=[],sequence=null;
 const player={x:180,y:0,vx:0,vy:0,hp:100,face:1,act:'idle',frame:0,guard:false,energy:100},cpu={x:620,y:0,vx:0,vy:0,hp:100,face:-1,act:'idle',frame:0,guard:false};
+
+const spriteAtlas=new Image();spriteAtlas.src='assets/blackwayne-4frame.webp';spriteAtlas.onload=()=>status('BLACKWAYNE SPRITE ATLAS LOADED · READY FOR BATTLE');
+let selectedCharacter='blackwayne';
+const profiles={
+ blackwayne:{name:'BLACKWAYNE',title:'GODKEY',special:'GODKEY BURST',finisher:'BLACKOUT BREAKER',finisherTitle:'OMEGA GODKEY: BLACKOUT BREAKER',damage:15},
+ doug:{name:'DOUG',title:'DRUNKEN KUNG FU MASTER',special:'TIPSY SPIN',finisher:'TIPSY TORNADO',finisherTitle:'DOUG: THE TIPSY TORNADO',damage:14},
+ wood:{name:'WOOD',title:'STREET VETERAN',special:'POWER JAB',finisher:'THE KO STATEMENT',finisherTitle:'WOOD: THE KO STATEMENT',damage:17}
+};
+function selectCharacter(id){
+ if(!profiles[id])return;selectedCharacter=id;player.char=id;
+ document.querySelectorAll('[data-char]').forEach(b=>b.classList.toggle('selected',b.dataset.char===id));
+ const p=profiles[id];$('playerName').textContent=p.name+' · '+p.title;
+ $('specialBtn').textContent=p.special;$('finisherBtn').innerHTML='★ ULTIMATE<br>'+p.finisher;
+ status(p.name+' SELECTED · '+p.title);
+}
+document.querySelectorAll('[data-char]').forEach(b=>b.addEventListener('click',()=>selectCharacter(b.dataset.char)));
+player.char=selectedCharacter;
 const floor=()=>H*.78, status=t=>$('status').textContent=t, held=new Set();
 let deferredInstallPrompt=null;const installBtn=$('install');
 installBtn.addEventListener('click',async()=>{if(deferredInstallPrompt){const prompt=deferredInstallPrompt;deferredInstallPrompt=null;await prompt.prompt();const choice=await prompt.userChoice;status(choice.outcome==='accepted'?'INSTALL ACCEPTED · OPEN COMEDY COMMANDOS FROM HOME SCREEN':'INSTALL DISMISSED');installBtn.disabled=true;installBtn.textContent=choice.outcome==='accepted'?'✓ INSTALLED':'⬇ INSTALL';}else{status('CHROME MENU ⋮ · CHOOSE “ADD TO HOME SCREEN” TO INSTALL');}});
@@ -63,7 +85,37 @@ function backdrop(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1
 for(let i=0;i<34;i++){let x=(i*97+clock*.012)%W,y=30+(i*43)%(H*.48);ctx.fillStyle=i%3?'#9e48ff55':'#ffd52a55';ctx.fillRect(x,y,2,2)}
 for(let i=0;i<58;i++){let x=i*W/58,y=H*.59+(i%4)*5;ctx.fillStyle=['#5c287a','#a0449e','#d58d32','#42245d'][i%4];ctx.fillRect(x,y,7,10)}
 ctx.fillStyle='#100b18';ctx.fillRect(0,H*.66,W,H*.34);ctx.strokeStyle='#d69aff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,floor()+8);ctx.lineTo(W,floor()+8);ctx.stroke();ctx.fillStyle='#2c1740';ctx.fillRect(0,floor()+10,W,H-floor()-10);label('RUC ALL-STARS ARENA',W/2,26,Math.max(11,W*.023),'#f6d34b')}
-function fighter(p,hero){ctx.save();ctx.translate(p.x,p.y);let s=Math.max(.65,Math.min(1,H/440));ctx.scale(p.face*s,s);ctx.rotate(p.act==='kick'?.16:p.act==='hit'?.12:0);
+
+function alternateFighter(p,kind){
+ ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.face,1);
+ const doug=kind==='doug',coat=doug?'#eee9dc':'#f7f7f3',pants=doug?'#174f91':'#17191f';
+ ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,3,34,8,0,0,7);ctx.fill();
+ const step=p.act==='walk'?Math.sin(p.frame*.28)*7:0;
+ ctx.strokeStyle=pants;ctx.lineWidth=18;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,-44);ctx.lineTo(-14+step,-5);ctx.lineTo(-23+step,0);ctx.moveTo(8,-44);ctx.lineTo(17-step,-6);ctx.lineTo(29-step,0);ctx.stroke();
+ ctx.strokeStyle=doug?'#d32631':'#b58a4b';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-23+step,0);ctx.lineTo(-5+step,0);ctx.moveTo(29-step,0);ctx.lineTo(45-step,0);ctx.stroke();
+ ctx.fillStyle=coat;ctx.beginPath();ctx.roundRect(-25,-106,50,66,9);ctx.fill();
+ ctx.fillStyle=doug?'#3b9a58':'#2f9d4d';ctx.fillRect(-25,-102,8,44);ctx.fillRect(17,-102,8,44);
+ if(!doug){ctx.fillStyle='#2e9a48';ctx.beginPath();ctx.moveTo(-14,-92);ctx.lineTo(0,-99);ctx.lineTo(15,-91);ctx.lineTo(10,-69);ctx.lineTo(-10,-69);ctx.fill();}
+ else{ctx.fillStyle='#111';ctx.fillRect(-13,-99,26,48);ctx.strokeStyle='#d3a64b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-4,-92);ctx.lineTo(5,-75);ctx.stroke();}
+ let reach=p.act==='punch'?26:p.act==='kick'?19:p.guard?15:0;
+ ctx.strokeStyle=doug?'#eee9dc':'#17191f';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-20,-96);ctx.lineTo(-30-reach,-74);ctx.lineTo(-22-reach,-64);ctx.moveTo(20,-96);ctx.lineTo(30+reach,-80);ctx.lineTo(38+reach,-88);ctx.stroke();
+ ctx.fillStyle='#9b6349';ctx.beginPath();ctx.arc(-22-reach,-64,8,0,7);ctx.arc(38+reach,-88,8,0,7);ctx.fill();
+ ctx.fillStyle='#8e5a43';ctx.fillRect(-7,-119,14,18);ctx.beginPath();ctx.arc(0,-132,19,0,7);ctx.fill();
+ ctx.fillStyle=doug?'#1654a0':'#1b243c';ctx.beginPath();ctx.arc(0,-139,19,Math.PI,Math.PI*2);ctx.fill();
+ if(doug){ctx.fillRect(-19,-139,38,7);ctx.fillStyle='#d9a94b';ctx.fillRect(14,-142,4,6);}
+ else{ctx.beginPath();ctx.arc(0,-158,5,0,7);ctx.fill();ctx.fillStyle='#252b40';ctx.fillRect(-17,-145,34,5);}
+ ctx.fillStyle='#fff';ctx.fillRect(6,-134,4,2);
+ ctx.restore();
+}
+function fighter(p,hero){
+ if(hero&&selectedCharacter==='blackwayne'&&spriteAtlas.complete&&spriteAtlas.naturalWidth){
+  const frame=p.act==='walk'||p.act==='jump'?1:p.act==='punch'||p.act==='kick'||p.act==='combo'?2:p.act==='special'||p.act==='finisher'?3:0;
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.face<0?-1:1,1);
+  const sw=64,sh=96,dw=Math.min(116,H*.28),dh=dw*1.5;
+  ctx.drawImage(spriteAtlas,(frame%2)*sw,Math.floor(frame/2)*sh,sw,sh,-dw/2,-dh,dw,dh);ctx.restore();return;
+ }
+ if(hero&&selectedCharacter!=='blackwayne'){alternateFighter(p,selectedCharacter);return;}
+ ctx.save();ctx.translate(p.x,p.y);let s=Math.max(.65,Math.min(1,H/440));ctx.scale(p.face*s,s);ctx.rotate(p.act==='kick'?.16:p.act==='hit'?.12:0);
 ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,3,34,8,0,0,7);ctx.fill();
 let step=p.act==='walk'?Math.sin(p.frame*.28)*8:0;
 ctx.strokeStyle=hero?'#111':'#57212b';ctx.lineWidth=17;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,-44);ctx.lineTo(-14+step,-5);ctx.lineTo(-22+step,0);ctx.stroke();ctx.beginPath();ctx.moveTo(8,-44);ctx.lineTo(17-step,-6);ctx.lineTo(28-step,0);ctx.stroke();
@@ -76,11 +128,11 @@ if(hero){ctx.strokeStyle='#238cff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-83
 function burst(x,y,n=24){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*6;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:20+Math.random()*18,r:2+Math.random()*4,c:['#ffd52a','#268dff','#d83bff','#fff'][i%4]})}}
 function hp(){ $('hp1').style.width=player.hp+'%';$('hp2').style.width=cpu.hp+'%'}
 function damage(from,to,n){let d=to.guard?Math.max(1,Math.ceil(n*.2)):n;to.hp=Math.max(0,to.hp-d);to.act='hit';to.frame=0;to.vx=from.face*6;burst(to.x,to.y-65,12);shake=7;hp();if(!to.hp)finishRound(from===player)}
-function moveAttack(a){if(!active||paused||sequence)return;if(a==='taunt'){status('BLACKWAYNE: “YOU READY?”');player.act='taunt';return}
-if(a==='finisher'){if(cpu.hp>0&&Math.abs(player.x-cpu.x)<210){sequence={step:0,elapsed:0};status('OMEGA GODKEY: BLACKOUT BREAKER — INITIATED');burst(player.x,player.y-80,40)}else status('MOVE CLOSER TO LOCK THE FINISHER');return}
-if(a==='special'){player.energy=Math.max(0,player.energy-35);status('GODKEY BURST!');burst(player.x+player.face*55,player.y-80,30);if(Math.abs(player.x-cpu.x)<155)damage(player,cpu,15);return}
+function moveAttack(a){if(!active||paused||sequence)return;const profile=profiles[selectedCharacter];if(a==='taunt'){status(profile.name+': “YOU READY?”');player.act='taunt';return}
+if(a==='finisher'){if(cpu.hp>0&&Math.abs(player.x-cpu.x)<210){sequence={step:0,elapsed:0,character:selectedCharacter};player.act='finisher';status(profile.finisherTitle+' — INITIATED');burst(player.x,player.y-80,40)}else status('MOVE CLOSER TO LOCK THE FINISHER');return}
+if(a==='special'){player.energy=Math.max(0,player.energy-35);player.act='special';status(profile.special+'!');burst(player.x+player.face*55,player.y-80,30);if(Math.abs(player.x-cpu.x)<175)damage(player,cpu,profile.damage);return}
 player.act=a;player.frame=0;let range=Math.abs(player.x-cpu.x);if(range<130){damage(player,cpu,a==='kick'?12:a==='combo'?19:8);if(a==='combo')status('8-HIT COMMANDO COMBO!')}else status('WHIFF — CLOSE THE DISTANCE')}
-function finisherUpdate(dt){if(!sequence)return;sequence.elapsed+=dt;let names=['FLYING STRIKE','OMEGA SPIN','GODKEY DROP','FINAL IMPACT'];if(sequence.elapsed>620){sequence.elapsed=0;sequence.step++;if(sequence.step===1){cpu.x=player.x+60;cpu.y=floor()-55;burst(cpu.x,cpu.y-50,22)}if(sequence.step===2){burst(player.x,player.y-85,38);shake=12}if(sequence.step===3){cpu.y=floor();burst(cpu.x,cpu.y-10,48);shake=18}if(sequence.step>=4){damage(player,cpu,Math.max(35,cpu.hp));sequence=null;player.act='idle';status('BLACKOUT BREAKER — OMEGA FINISH!');return}}
+function finisherUpdate(dt){if(!sequence)return;sequence.elapsed+=dt;let names=sequence.character==='doug'?['DRUNKEN PALM','MONKEY FLIP','TIPSY SPIN','THE TIPSY TORNADO']:sequence.character==='wood'?['POWER JAB','ROUNDHOUSE KICK','STREET COMBO','THE KO STATEMENT']:['FLYING STRIKE','OMEGA SPIN','GODKEY DROP','FINAL IMPACT'];if(sequence.elapsed>620){sequence.elapsed=0;sequence.step++;if(sequence.step===1){cpu.x=player.x+60;cpu.y=floor()-55;burst(cpu.x,cpu.y-50,22)}if(sequence.step===2){burst(player.x,player.y-85,38);shake=12}if(sequence.step===3){cpu.y=floor();burst(cpu.x,cpu.y-10,48);shake=18}if(sequence.step>=4){damage(player,cpu,Math.max(35,cpu.hp));sequence=null;player.act='idle';status('BLACKOUT BREAKER — OMEGA FINISH!');return}}
 label(names[sequence.step],W/2,H*.18,Math.max(16,W*.034),'#ffd52a');ctx.strokeStyle='#268dff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(player.x,player.y-68,70+Math.sin(clock*.03)*12,0,7);ctx.stroke()}
 function finishRound(win){active=false;$('overlay').style.display='flex';$('overlay').querySelector('h1').innerHTML=win?'BLACKWAYNE<br>WINS!':'ROUND OVER';$('overlay').querySelector('p').textContent=win?'SENTINEL PRIME DOMINANCE. THE ARENA IS YOURS.':'THE RIVAL TAKES THIS ROUND. RUN IT BACK.';$('start').textContent='REMATCH'}
 function update(dt){if(!active||paused)return;clock+=dt;time-=dt/1000;if(time<=0){time=0;finishRound(player.hp>=cpu.hp);return}
@@ -91,7 +143,7 @@ for(let p of [player,cpu]){p.x+=p.vx;p.vx*=.82;p.y+=p.vy;p.vy+=.52;if(p.y>floor(
 particles=particles.filter(p=>p.life>0);for(let p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.1;p.life--}finisherUpdate(dt);if(shake>0)shake*=.82}
 function render(){ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);backdrop();fighter(player,true);fighter(cpu,false);for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/35);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;if(sequence){}ctx.restore()}
 function loop(t){let dt=Math.min(40,t-last||16);last=t;update(dt);render();requestAnimationFrame(loop)}
-function start(){player.x=W*.25;cpu.x=W*.75;player.y=cpu.y=floor();player.hp=cpu.hp=100;player.vx=cpu.vx=player.vy=cpu.vy=0;player.energy=100;player.face=1;cpu.face=-1;time=99;sequence=null;active=true;paused=false;hp();$('timer').textContent='99';$('overlay').style.display='none';$('start').textContent='START FIGHT';status('FIGHT!')}
+function start(){selectCharacter(selectedCharacter);player.x=W*.25;cpu.x=W*.75;player.y=cpu.y=floor();player.hp=cpu.hp=100;player.vx=cpu.vx=player.vy=cpu.vy=0;player.energy=100;player.face=1;cpu.face=-1;time=99;sequence=null;active=true;paused=false;hp();$('timer').textContent='99';$('overlay').style.display='none';$('start').textContent='START FIGHT';status('FIGHT!')}
 $('start').addEventListener('click',start);$('pause').addEventListener('click',()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';status(paused?'PAUSED':'FIGHT!')});
 function press(a){if(!active)return;if(a==='left'||a==='right'){held.add(a);player.face=a==='left'?-1:1;player.act='walk';return}if(a==='jump'){if(player.y>=floor()-1)player.vy=-12;player.act='jump';return}if(a==='block'){player.guard=true;return}moveAttack(a)}
 function release(a){if(a==='block')player.guard=false;if(a==='left'||a==='right'){held.delete(a);if(!held.has('left')&&!held.has('right')&&player.act==='walk')player.act='idle'}}
