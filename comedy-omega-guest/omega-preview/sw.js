@@ -1,5 +1,5 @@
 const CACHE='ruc-comedy-commandos-omega-v2';
-const FILES=['./','./index.html','./manifest.json','./sw.js','./assets/icon.svg'];
+const FILES=['./','./index.html','./manifest.json','./sw.js','./assets/icon.svg','./assets/blackwayne-4frame.webp'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{const r=event.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==self.location.origin)return;event.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;try{const res=await fetch(r);if(res.ok&&res.type==='basic')await c.put(r,res.clone());return res}catch(e){return r.mode==='navigate'?(await c.match('./index.html'))||Response.error():Response.error()}})())});
