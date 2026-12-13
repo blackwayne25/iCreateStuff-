@@ -62,7 +62,7 @@ function label(t,x,y,size,color='#fff'){ctx.font=`900 ${size}px system-ui`;ctx.t
 function backdrop(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#17102a');g.addColorStop(.6,'#28133c');g.addColorStop(1,'#090713');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
 for(let i=0;i<34;i++){let x=(i*97+clock*.012)%W,y=30+(i*43)%(H*.48);ctx.fillStyle=i%3?'#9e48ff55':'#ffd52a55';ctx.fillRect(x,y,2,2)}
 for(let i=0;i<58;i++){let x=i*W/58,y=H*.59+(i%4)*5;ctx.fillStyle=['#5c287a','#a0449e','#d58d32','#42245d'][i%4];ctx.fillRect(x,y,7,10)}
-ctx.fillStyle='#100b18';ctx.fillRect(0,H*.66,W,H*.34);ctx.strokeStyle='#d69aff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,floor()+8);ctx.lineTo(W,floor()+8);ctx.stroke();ctx.fillStyle='#2c1740';ctx.fillRect(0,floor()+10,W-floor());label('RUC ALL-STARS ARENA',W/2,26,Math.max(11,W*.023),'#f6d34b')}
+ctx.fillStyle='#100b18';ctx.fillRect(0,H*.66,W,H*.34);ctx.strokeStyle='#d69aff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,floor()+8);ctx.lineTo(W,floor()+8);ctx.stroke();ctx.fillStyle='#2c1740';ctx.fillRect(0,floor()+10,W,H-floor()-10);label('RUC ALL-STARS ARENA',W/2,26,Math.max(11,W*.023),'#f6d34b')}
 function fighter(p,hero){ctx.save();ctx.translate(p.x,p.y);let s=Math.max(.65,Math.min(1,H/440));ctx.scale(p.face*s,s);ctx.rotate(p.act==='kick'?.16:p.act==='hit'?.12:0);
 ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,3,34,8,0,0,7);ctx.fill();
 let step=p.act==='walk'?Math.sin(p.frame*.28)*8:0;
