@@ -1,0 +1,12 @@
+{
+  "name": "RUC Comedy Commandos — Omega Edition",
+  "short_name": "Comedy Commandos",
+  "description": "Android-ready Omega Edition fighting game with BlackWayne, Sentinel Prime Mode and the Omega Godkey finisher.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090713",
+  "theme_color": "#090713",
+  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

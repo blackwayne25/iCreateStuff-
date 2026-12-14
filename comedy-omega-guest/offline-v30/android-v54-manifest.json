@@ -1,0 +1,12 @@
+{
+  "name": "Comedy Commandos — Omega Godkey Edition",
+  "short_name": "Comedy Commandos",
+  "description": "Android fighting game featuring BlackWayne's Omega Godkey sprite integration and Sentinel Prime Mode.",
+  "start_url": "/offline-v30/android-combat-v54.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080b19",
+  "theme_color": "#0d1630",
+  "icons": [{"src":"/omega-preview/assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
